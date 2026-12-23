@@ -6,6 +6,8 @@ An original open-world city game that runs in the browser, on a computer, a phon
 
 ## Play
 
+Play it at **https://3dyg3d.github.io/port-ansel/**.
+
 The whole game is one file, `index.html`. Put it on any https web address and open it. The first load needs an internet connection, because the 3D and physics libraries come from a public CDN.
 
 Headset VR only works from an https address. Open that address in the headset's own browser and choose **Headset VR**.
