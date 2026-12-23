@@ -88,10 +88,10 @@ float lod2=smoothstep(.12,.55,max(fw.x/sz.x,fw.y/sz.y));room=mix(room,vec3(.4)*(
 if(st>3.5&&!gf)room=vec3(.2)*uSun*.3+lit*lc*.4;
 float gg=gl*(1.-bar*(1.-lod2*.6));
 vec3 col=mix(wall,mix(reveal,frame,gl),op);col=mix(col,st>1.5&&st<2.5?base*.22:vec3(.02),gg);diffuseColor.rgb=col;
-float fres=pow(1.-d.z,4.);
+float fres=pow(clamp(1.-d.z,0.,1.),4.);
 gR=mix(rough,gf?.06:.09,gg);gM=mix(gM,st>1.5&&st<2.5?.72:.0,gg);if(st>1.5&&st<2.5)diffuseColor.rgb=mix(diffuseColor.rgb,base*.75,gg);
 gE=room*gg*(1.-.75*fres)*(st>1.5&&st<2.5?.55:1.);
-gE+=wall*(1.-gg)*vec3(1.,.62,.3)*uNight*.34*exp(-pow((v_fuv.y-3.)/4.2,2.)); // street lamps washing the lower floors
+gE+=wall*(1.-gg)*vec3(1.,.62,.3)*uNight*.34*exp(-((v_fuv.y-3.)*(v_fuv.y-3.)/17.64)); // street lamps washing the lower floors
 float wob=(h21(id+3.)-.5)*.022*gg*(1.-lod2);gB=T*(bump.x+wob)*(1.-gg*.0)+vec3(0.,bump.y*(1.-op)+wob*.7,0.);
 }}`});
 
@@ -105,7 +105,7 @@ float near=1.-smoothstep(15.,60.,distance(cameraPosition,vWP));
 vec3 c=vec3(.082,.084,.088)*(.72+.5*big+.28*mid)*(1.+(fi-.5)*.7*near);float x=a.x,s=a.y,e=min(s,L-s);
 float wear=smoothstep(.25,.62,nz(vWP.xz*.16)+.22);
 if(kd<.5){
- c*=1.-.16*exp(-pow((abs(abs(x)-2.05)-.8)/.32,2.)); // tyre-darkened tracks
+ c*=1.-.16*exp(-((abs(abs(x)-2.05)-.8)*(abs(abs(x)-2.05)-.8)/.1024)); // tyre-darkened tracks
  float patchy=step(.985,h21(floor(vec2(x*.4+3.,s*.12))+L));c=mix(c,vec3(.05),patchy*.6);
  float cr=smoothstep(.012,.0,abs(nz(vWP.xz*.035)-.5))*near;c*=1.-.45*cr;
  float wd=fwidth(x),sd=fwidth(s),m=0.;vec3 mc=vec3(.62,.61,.57);
@@ -124,10 +124,10 @@ float rp=uWet>.6?1.:0.;vec2 rc=floor(vWP.xz*2.2),rf=fract(vWP.xz*2.2)-.5;float r
 gB=vec3((fi-.5)*.16*near*(1.-pw)+rp*pw*near*sin(clamp((rd-rt*.4)*50.,-3.14,3.14))*.12*(1.-rt),0.,(nz(vWP.zx*.9)-.5)*.16*near*(1.-pw));
 diffuseColor.rgb=c;
 if(uNight>.01){vec3 lamp=vec3(1.,.64,.32);float pool=.55,gls=0.;
- if(kd<.5){float sp=L/nl;float al=(fract(s/sp)-.5)*sp;pool=exp(-(al*al+pow(x-7.6,2.))/46.)+exp(-(al*al+pow(x+7.6,2.))/46.);
+ if(kd<.5){float sp=L/nl;float al=(fract(s/sp)-.5)*sp;pool=exp(-(al*al+(x-7.6)*(x-7.6))/46.)+exp(-(al*al+(x+7.6)*(x+7.6))/46.);
   vec3 V=normalize(vWP-cameraPosition);float k=7./max(-V.y,.02);vec2 rv=ax<.5?vec2(V.z,V.x):vec2(-V.x,V.z);vec2 Q=a+rv*k;float qa=(fract(Q.y/sp)-.5)*sp;
   float sh=mix(.9,.16,pw)*(1.+k*.05);vec2 dd=vec2(min(abs(Q.x-5.9),abs(Q.x+5.9)),qa);float along=mix(5.,1.2,pw)*(1.+k*.05);vec2 vd=normalize(rv+1e-4);float da=dot(dd,vd),dc=dot(dd,vec2(-vd.y,vd.x));
-  gls=exp(-da*da/(along*along)-dc*dc/(sh*sh*1.6))*wet*(1.-smoothstep(25.,95.,k))*(.05+pw)*pow(1.+V.y,2.);}
+  gls=exp(-da*da/(along*along)-dc*dc/(sh*sh*1.6))*wet*(1.-smoothstep(25.,95.,k))*(.05+pw)*(1.+V.y)*(1.+V.y);}
  gE=lamp*uNight*(c*pool*2.+min(gls,1.)*.42);}
 }`});
 /* pavements: ri = block rectangle, kind in ruv.x : 0 city, 1 grass, 2 quay, 3 yard */

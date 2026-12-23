@@ -42,7 +42,7 @@ if(vM<.5){ // skin
 diffuseColor.rgb=c;gE+=c*vec3(1.,.62,.32)*uNight*.05;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(gR,gR*.6,uWet*.5);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gB,0.)).xyz);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;')
  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-if(vM<.5){float k=saturate(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.20,.05,.03)*pow(1.-k,2.)*(uSun*.5+.05);}`)};
+if(vM<.5){float k=saturate(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.20,.05,.03)*(1.-k)*(1.-k)*(uSun*.5+.05);}`)};
 humanMat.customProgramCacheKey=()=>'human2';
 humanDepth.onBeforeCompile=s=>{s.uniforms.bones={value:boneT};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HV).replace('#include <begin_vertex>',HSET+'vM=0.;vU=vec2(0.);kS=kT=kL=kH=vec3(0.);kP=vec4(0.);vec3 transformed=(sk*vec4(vR,1.)).xyz;')};humanDepth.customProgramCacheKey=()=>'human2d';
 /* people drawn again as surface normals, so contact shadows fall on them and not through them */
