@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Port Ansel</title>
+<meta name="claude:search" content="Port Ansel is an original open-world city driving game in 3D. Walk, fight or drive around a harbour city with traffic, pedestrians, shops you can enter, weather, day and night, eleven story jobs and police chases. Runs in the browser on phone or desktop, with a split-screen phone VR mode and a WebXR headset mode. A sandbox crime-caper driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--foam:#eef4f0;--deep:#0c2a2e;--buoy:#ff5b3d;--sea:#7fd0c4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c2a2e;color:var(--foam);font:600 16px/1.4 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,64px);background:linear-gradient(to top,rgba(6,24,27,.88) 0,rgba(6,24,27,.35) 55%,transparent 80%);overflow:auto;touch-action:pan-y}
+#menu h1{font:900 clamp(64px,15vw,168px)/.84 "Big Shoulders Display",Impact,sans-serif;margin:0 0 14px;letter-spacing:-.01em;text-shadow:0 4px 40px rgba(0,0,0,.35)}
+#menu p{max-width:52ch;margin:0 0 20px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:50px;padding:0 22px;border-radius:4px;background:rgba(238,244,240,.16);backdrop-filter:blur(8px);font-size:17px;font-weight:700}
+.btn.go{background:var(--buoy);color:#1d0702;padding:0 34px;font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+#menu dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 22px;margin:20px 0 0;max-width:900px;font-size:15px}
+#menu dl div{display:flex;gap:8px}#menu dt{color:var(--sea);min-width:64px}#menu dd{margin:0}
+#note{margin-top:14px;font-size:15px;min-height:1.4em;color:#ffd9cf;max-width:60ch}
+#load{height:5px;background:rgba(255,255,255,.2);max-width:360px;margin-bottom:18px}#load i{display:block;height:100%;width:0;background:var(--buoy)}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+#map{position:absolute;left:14px;bottom:14px;width:168px;height:168px;border-radius:50%;box-shadow:0 0 0 3px rgba(238,244,240,.85),0 4px 20px rgba(0,0,0,.5)}
+#top{position:absolute;right:16px;top:12px;text-align:right}
+#cash{font:900 34px/1 "Big Shoulders Display",sans-serif}
+#heat{font-size:22px;letter-spacing:3px;color:var(--buoy);height:28px}
+#clock{font-size:15px}
+#obj{position:absolute;left:16px;top:12px;max-width:min(46ch,58vw);font-size:17px}
+#obj b{display:block;font:900 26px/1 "Big Shoulders Display",sans-serif;margin-bottom:3px}
+#speed{position:absolute;right:20px;bottom:18px;text-align:right;font:900 62px/.8 "Big Shoulders Display",sans-serif}
+#speed small{display:block;font:600 14px Barlow,sans-serif;margin-top:8px}
+#dmg{height:5px;width:120px;background:rgba(255,255,255,.25);margin:8px 0 0 auto}#dmg i{display:block;height:100%;background:var(--sea)}
+#hpb{height:7px;width:150px;background:rgba(0,0,0,.45);margin:8px 0 0 auto;border-radius:2px;overflow:hidden}#hpb i{display:block;height:100%;width:100%;background:var(--buoy)}#wep{font-size:16px;margin-top:5px;text-transform:capitalize}
+#xh{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55)}
+#hit,#fade{position:fixed;inset:0;pointer-events:none;opacity:0}#hit{background:radial-gradient(ellipse,transparent 45%,rgba(120,10,0,.75));transition:opacity .5s}#fade{background:#03090a}
+#sub{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:min(620px,88vw);text-align:center;font-size:19px}
+#tip{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);background:rgba(8,30,33,.78);padding:8px 16px;border-radius:4px;white-space:nowrap}
+#big{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(48px,11vw,120px)/1 "Big Shoulders Display",sans-serif;text-align:center;opacity:0;transition:opacity .4s}
+#touch{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;left:26px;bottom:200px;width:128px;height:128px;border-radius:50%;background:rgba(238,244,240,.14);border:2px solid rgba(238,244,240,.45);pointer-events:auto}
+#stick i{position:absolute;left:39px;top:39px;width:46px;height:46px;border-radius:50%;background:rgba(238,244,240,.75)}
+.tb{position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(8,30,33,.55);border:2px solid rgba(238,244,240,.55);font-size:14px;font-weight:700;pointer-events:auto;padding:0}
+.tb.on{background:var(--buoy);color:#1d0702}
+#tGas{right:22px;bottom:120px;width:92px;height:92px}#tBrk{right:124px;bottom:104px}#tUse{right:28px;bottom:226px}#tCam{right:116px;bottom:196px;width:60px;height:60px}#tHand{right:206px;bottom:104px;width:60px;height:60px}
+#tWep{right:210px;bottom:180px;width:54px;height:54px;font-size:13px}
+#pauseB{position:absolute;right:14px;top:92px;width:52px;height:44px;border-radius:4px;background:rgba(8,30,33,.6);pointer-events:auto;font-size:14px}
+.touch #speed{right:auto;left:196px;bottom:22px;text-align:left;font-size:44px}.touch #dmg{margin-left:0;width:80px}  .touch #big{font-size:54px;padding-top:18vh}.touch #map{width:140px;height:140px}.touch #sub{bottom:auto;top:24%}.touch #tip{bottom:auto;top:38%}
+.touch #wep{display:none}.touch #hpb{width:100px}
+@media(max-height:480px){.touch #stick{bottom:26px;left:180px}.touch #speed{left:50%;bottom:14px}#menu h1{font-size:72px}.touch #map{width:120px;height:120px}#tUse{bottom:222px;right:128px}#tCam{bottom:226px;right:40px}#pauseB{top:12px;right:50%;margin-right:-26px}.touch #sub{top:18%;width:min(480px,60vw)}#tHand{right:214px}#menu{justify-content:flex-start}}
+#xrow{position:fixed;left:50%;bottom:10px;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){#big{transition:none}}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div id="hit"></div><div id="fade"></div>
+<div id="hud" hidden>
+ <div id="obj"></div><div id="top"><div id="cash">$0</div><div id="heat"></div><div id="clock"></div><div id="hpb"><i></i></div><div id="wep"></div></div><div id="xh" hidden></div>
+ <canvas id="map" width="336" height="336"></canvas>
+ <div id="speed" hidden><span id="kmh">0</span><small id="cname"></small><div id="dmg"><i></i></div></div>
+ <div id="sub"></div><div id="tip" hidden></div><div id="big"></div>
+</div>
+<div id="touch" hidden>
+ <div id="stick"><i></i></div>
+ <button class="tb" id="tGas">Run</button><button class="tb" id="tBrk">Brake</button><button class="tb" id="tHand">Drift</button><button class="tb" id="tWep" hidden>Swap</button><button class="tb" id="tUse">Get in</button><button class="tb" id="tCam">View</button>
+ <button id="pauseB">Menu</button>
+</div>
+<div id="menu">
+ <h1>Port Ansel</h1>
+ <div id="load"><i></i></div>
+ <p id="blurb">An island city with one garage, too many police and a ferry that leaves at dawn. Walk it, drive it, step inside, or work the jobs.</p>
+ <div class="row"><button class="btn go" id="bPlay" disabled>Building the city</button><button class="btn" id="bVR" disabled>Headset VR</button><button class="btn" id="bPhone" disabled>Phone VR</button></div>
+ <div class="row" style="margin-top:10px"><button class="btn" id="bTime">Time: evening</button><button class="btn" id="bRain">Weather: dry</button><button class="btn" id="bQual">Detail: auto</button><button class="btn" id="bSound">Sound: on</button><button class="btn" id="bTurn" hidden>VR turning: snap</button><button class="btn" id="bVig" hidden>VR edge dimming: on</button></div>
+ <claude-share style="margin-top:10px"></claude-share>
+ <div id="note" role="status"></div>
+ <p style="margin:10px 0 0;font-size:13px;opacity:.7">An original game. People built from MakeHuman (CC0), movement from the CMU motion capture database, physics by Rapier.</p>
+ <dl id="keys"><div><dt>WASD</dt><dd>move, drive</dd></div><div><dt>Mouse</dt><dd>look (click first)</dd></div><div><dt>E</dt><dd>cars, counters, pick up</dd></div><div><dt>Click</dt><dd>hit, swing, fire, throw</dd></div><div><dt>Right click</dt><dd>aim</dd></div><div><dt>Q or 1 2 3</dt><dd>swap weapon</dd></div><div><dt>Shift</dt><dd>run</dd></div><div><dt>Space</dt><dd>handbrake, jump</dd></div><div><dt>C</dt><dd>change view</dd></div><div><dt>H / R</dt><dd>horn / radio</dd></div><div><dt>T / Y</dt><dd>time / weather</dd></div><div><dt>Esc</dt><dd>menu</dd></div></dl>
+</div>
+<button class="btn" id="xrow" hidden>Leave VR</button>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">

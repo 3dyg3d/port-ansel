@@ -1,0 +1,27 @@
+
+/* ---------- carved detail: every window near you gets real stone, frames and shadows ---------- */
+const DETR=QUEST0()?62:Q===1?55:Q===2?120:190,detailSets=[];function QUEST0(){return /OculusBrowser|Quest/i.test(navigator.userAgent)}
+const KIT=(()=>{const lite=Q===1;const mk=f=>{const w=new Writer();f((x0,y0,z0,x1,y1,z1,c=[1,1,1])=>{const q=(a,b,c1,d,n)=>w.quad(a,b,c1,d,n,c);q([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]);q([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0]);q([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]);q([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0]);q([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0])});return w.build('prop')};const D=[.32,.33,.33];
+ const sash=(b)=>{if(lite)return;b(-.5,0,-.01,-.455,1,.035,D);b(.455,0,-.01,.5,1,.035,D);b(-.5,.96,-.01,.5,1,.035,D);b(-.5,.49,-.01,.5,.525,.045,D)};
+ return{brick:mk(b=>{b(-.58,1,0,.58,1.11,.09);b(-.60,1.11,0,.60,1.145,.15);b(-.07,.99,0,.07,1.17,.17);b(-.58,-.07,0,.58,0,.17);if(!lite){b(-.52,-.14,0,-.42,-.07,.11);b(.42,-.14,0,.52,-.07,.11)}sash(b)}),
+ plaster:mk(b=>{b(-.59,-.02,0,-.5,1.02,.07);b(.5,-.02,0,.59,1.02,.07);b(-.59,1.02,0,.59,1.09,.09);b(-.64,1.09,0,.64,1.13,.22);b(-.62,-.08,0,.62,-.02,.16);if(!lite){b(-.57,1.0,0,-.51,1.09,.17);b(.51,1.0,0,.57,1.09,.17)}sash(b)}),
+ shutter:mk(b=>{for(const s of[-1,1]){const x=s*.80;b(x-.20,-.01,0,x+.20,1.01,.035,[.7,.7,.7]);for(let i=0;i<(lite?0:9);i++)b(x-.16,.05+i*.105,.03,x+.16,.05+i*.105+.055,.055)}}),
+ rib:mk(b=>{b(-.5,-.10,0,.5,0,.34);b(-.035,0,0,.035,1,.16,[.45,.46,.47]);b(.44,-.1,0,.5,1.08,.42)}),
+ glass:mk(b=>{b(-.5,0,0,-.465,1,.13);b(-.5,0,0,.5,.03,.09)}),
+ ac:mk(b=>{b(-.33,0,0,.33,.42,.36,[.8,.8,.78]);for(let i=0;i<(lite?2:6);i++)b(-.29,.05+i*.055,.35,.29,.075+i*.055,.375,[.35,.36,.36]);b(-.3,-.06,0,-.26,0,.3,[.2,.2,.2]);b(.26,-.06,0,.3,0,.3,[.2,.2,.2])}),
+ pil:mk(b=>{b(-.24,0,0,.24,.5,.17);b(-.19,.5,0,.19,3.35,.12);if(!lite){b(-.10,.7,.11,.10,3.1,.145,[.82,.82,.82])}b(-.25,3.35,0,.25,3.5,.19);b(-.29,3.5,0,.29,3.62,.25)}),
+ door:mk(b=>{const w=[.55,.56,.55];b(-.62,0,0,-.5,2.55,.13);b(.5,0,0,.62,2.55,.13);b(-.66,2.5,0,.66,2.72,.2);b(-.5,0,.0,.5,2.4,.03,w);for(const y of[.18,1.25])b(-.36,y,.03,.36,y+.9,.055,[.42,.43,.42]);b(.36,1.02,.03,.41,1.2,.11,[1.6,1.3,.7]);b(-.85,-.02,0,.85,.07,.55,[.8,.8,.78])}),
+ dent:mk(b=>{b(-.11,-.26,0,.11,0,.26);if(!lite)b(-.08,-.36,0,.08,-.26,.14)}),
+ pipe:mk(b=>{b(-.055,0,.03,.055,1,.14)}),
+ lampw:mk(b=>{b(-.05,-.05,0,.05,.25,.06,[.2,.2,.2]);b(-.03,.18,0,.03,.22,.22,[.2,.2,.2]);b(-.08,.0,.13,.08,.19,.29,[1,.78,.5])})}})();
+{const g=KIT.lampw.attributes.glow;for(let i=g.count-20;i<g.count;i++)g.setX(i,.8)}
+function carve(b,vols){const lists={},m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),rn=mkRng(b.i*91+b.j*7+3);const put=(k,x,y,z,a,sx,sy,sz,c)=>{q.setFromAxisAngle(UP,a);m.compose(p.set(x,y,z),q,s.set(sx,sy,sz));(lists[k]=lists[k]||[]).push([...m.elements,c[0],c[1],c[2]])};
+ const inside=(x,y,z,me_)=>vols.some(v=>v!==me_&&x>v.x0&&x<v.x1&&z>v.z0&&z<v.z1&&y>v.y0&&y<v.y1);
+ for(const v of vols){if(v.st>=3.9)continue;const st=floor(v.st),shop=v.st%1>.2,open=v.y0>2&&shop&&v.y0<5,gh=shop?4.4:0,stone=st===0?[.52,.48,.41]:v.col.map(c=>min(1,c*1.25)),dark=[.13,.16,.16],shut=st===1&&rn()<.45,sc=[[.07,.2,.17],[.3,.09,.07],[.1,.14,.24]][floor(rn()*3)];
+  for(const [L,ox,oz,ux,uz,a] of[[v.x1-v.x0,v.x0,v.z1,1,0,0],[v.x1-v.x0,v.x1,v.z0,-1,0,PI],[v.z1-v.z0,v.x1,v.z1,0,-1,PI/2],[v.z1-v.z0,v.x0,v.z0,0,1,-PI/2]]){const nx=sin(a),nz=cos(a);if(inside(ox+ux*L/2+nx*.4,(v.y0+v.y1)/2,oz+uz*L/2+nz*.4,v))continue;const n=max(1,round(L/v.ww)),w=L/n,at=(t,y)=>[ox+ux*t+nx*.004,y,oz+uz*t+nz*.004];
+   if(shop&&!open){const bw=w*max(1,floor(4.6/w+.5)),nb=floor(L/bw+.01);for(let i=0;i<=nb;i++){const t=clamp(i*bw,.24,L-.24);put('pil',...at(t,.15),a,1,1.06,1,stone);if(i<nb&&i%2===0)put('lampw',...at(t,3.0),a,1,1,1,[1,1,1])}for(let i=1;i<nb;i+=3)put('door',...at((i+.5)*bw,.15),a,1.05,.98,1,[[.12,.25,.24],[.36,.12,.08],[.16,.17,.2]][floor(rn()*3)])}
+   const wr=[[.24,.85,.76,v.fh-.5],[.16,.75,.84,v.fh-.45],[0,0,1,v.fh],[0,1,1,v.fh-.35]][st],f0=max(0,Math.ceil((v.y0-.2-gh)/v.fh-.001));let c=0;const cap=st===2?(Q>2?1500:500):4000;for(let f=f0;gh+f*v.fh+wr[3]<v.y1-.15&&c<cap;f++){const y=gh+f*v.fh;for(let i=0;i<n;i++){c++;const cxw=(i+(wr[0]+wr[2])/2)*w,ww=(wr[2]-wr[0])*w,hh=wr[3]-wr[1];put(st===0?'brick':st===1?'plaster':st===2?'glass':'rib',...at(cxw,y+wr[1]),a,ww,hh,1,st===2?v.col.map(q=>q*1.6+.05):stone);if(shut)put('shutter',...at(cxw,y+wr[1]),a,ww,hh,1,sc);if(st<2&&!shut&&rn()<.09)put('ac',...at(cxw,y+wr[1]+.02),a,1,1,1,[.75,.75,.72])}}
+   if(st<2&&v.y1-v.y0>5){const k=floor(L/.62);if(Q>1||L<26)for(let i=0;i<k;i++)put('dent',...at((i+.5)*L/k,v.y1-.8),a,1,1,1,stone);put('pipe',...at(.35,v.y0+gh),a,1,v.y1-v.y0-gh-.8,1,dark)}}}
+ const g=new THREE.Group();for(const k in lists){const l=lists[k],im=new THREE.InstancedMesh(KIT[k],propMat,l.length);const cl=new Float32Array(l.length*3);l.forEach((e,i)=>{im.instanceMatrix.array.set(e.slice(0,16),i*16);cl.set(e.slice(16),i*3)});im.instanceColor=new THREE.InstancedBufferAttribute(cl,3);im.computeBoundingSphere();im.receiveShadow=true;im.castShadow=Q>1&&k!=='lampw'&&k!=='glass';g.add(im)}
+ g.visible=false;scene.add(g);detailSets.push({g,b})}
+let detT=0;function stepDetail(dt,x,z){detT-=dt;if(detT>0)return;detT=.25;for(const d of detailSets){const dx=max(d.b.x0-x,0,x-d.b.x1),dz=max(d.b.z0-z,0,z-d.b.z1);d.g.visible=hypot(dx,dz)<DETR*(lodK??1)*.8}}
