@@ -12,7 +12,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,64px);background:linear-gradient(to top,rgba(6,24,27,.88) 0,rgba(6,24,27,.35) 55%,transparent 80%);overflow:auto;touch-action:pan-y}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding:clamp(18px,5vw,64px);background:linear-gradient(to top,rgba(6,24,27,.88) 0,rgba(6,24,27,.35) 55%,transparent 80%);overflow:auto;touch-action:pan-y}
+#menu>:first-child{margin-top:auto}
 #menu h1{font:900 clamp(64px,15vw,168px)/.84 "Big Shoulders Display",Impact,sans-serif;margin:0 0 14px;letter-spacing:-.01em;text-shadow:0 4px 40px rgba(0,0,0,.35)}
 #menu p{max-width:52ch;margin:0 0 20px;font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -33,7 +34,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 #obj b{display:block;font:900 26px/1 "Big Shoulders Display",sans-serif;margin-bottom:3px}
 #speed{position:absolute;right:20px;bottom:18px;text-align:right;font:900 62px/.8 "Big Shoulders Display",sans-serif}
 #speed small{display:block;font:600 14px Barlow,sans-serif;margin-top:8px}
-#dmg{height:5px;width:120px;background:rgba(255,255,255,.25);margin:8px 0 0 auto}#dmg i{display:block;height:100%;background:var(--sea)}
+#dmg{height:5px;width:120px;background:rgba(255,255,255,.25);margin:8px 0 0 auto}.gau{height:5px;width:120px;background:rgba(255,255,255,.25);margin:5px 0 0 auto}.gau i{display:block;height:100%;background:#5fe08a}#nos i{background:#6fa8ff}#foc i{background:#ffe2a0}#law{font-size:14px;max-width:260px;margin-left:auto;line-height:1.25}.touch #speed .gau{margin-left:0;width:80px}#dmg i{display:block;height:100%;background:var(--sea)}
 #hpb{height:7px;width:150px;background:rgba(0,0,0,.45);margin:8px 0 0 auto;border-radius:2px;overflow:hidden}#hpb i{display:block;height:100%;width:100%;background:var(--buoy)}#wep{font-size:16px;margin-top:5px;text-transform:capitalize}
 #xh{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55)}
 #hit,#fade{position:fixed;inset:0;pointer-events:none;opacity:0}#hit{background:radial-gradient(ellipse,transparent 45%,rgba(120,10,0,.75));transition:opacity .5s}#fade{background:#03090a}
@@ -57,9 +58,9 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 <canvas id="gl"></canvas>
 <div id="hit"></div><div id="fade"></div>
 <div id="hud" hidden>
- <div id="obj"></div><div id="top"><div id="cash">$0</div><div id="heat"></div><div id="clock"></div><div id="hpb"><i></i></div><div id="wep"></div></div><div id="xh" hidden></div>
+ <div id="obj"></div><div id="top"><div id="cash">$0</div><div id="heat"></div><div id="law"></div><div id="clock"></div><div id="hpb"><i></i></div><div id="foc" class="gau" hidden><i></i></div><div id="wep"></div></div><div id="xh" hidden></div>
  <canvas id="map" width="336" height="336"></canvas>
- <div id="speed" hidden><span id="kmh">0</span><small id="cname"></small><div id="dmg"><i></i></div></div>
+ <div id="speed" hidden><span id="kmh">0</span><small id="cname"></small><div id="dmg"><i></i></div><div id="fuel" class="gau"><i></i></div><div id="nos" class="gau" hidden><i></i></div></div>
  <div id="sub"></div><div id="tip" hidden></div><div id="big"></div>
 </div>
 <div id="touch" hidden>
@@ -76,8 +77,8 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
  <claude-share style="margin-top:10px"></claude-share>
  <div id="soft" hidden style="margin-top:10px;padding:10px 12px;border-left:3px solid #ff9d86;background:rgba(0,0,0,.35)">Your browser is drawing this without your graphics card, so it will be slow. In Chrome or Edge, open Settings, System, turn on "Use graphics acceleration when available", then restart the browser.</div>
  <div id="note" role="status"></div>
- <p style="margin:10px 0 0;font-size:13px;opacity:.7">An original game. People built from MakeHuman (CC0), movement from the CMU motion capture database, physics by Rapier. Sounds: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener" style="color:inherit">Oculus Audio Pack 01</a> by Oculus VR, LLC (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, edited), OpenGameArt recordings (CC0), and music by HoliznaCC0 (CC0).</p>
- <dl id="keys"><div><dt>WASD</dt><dd>move, drive</dd></div><div><dt>Mouse</dt><dd>look (click first)</dd></div><div><dt>E</dt><dd>cars, counters, pick up</dd></div><div><dt>Click</dt><dd>hit, swing, fire, throw</dd></div><div><dt>Right click</dt><dd>aim</dd></div><div><dt>Q or 1 2 3</dt><dd>swap weapon</dd></div><div><dt>Shift</dt><dd>run</dd></div><div><dt>Space</dt><dd>handbrake, jump</dd></div><div><dt>C</dt><dd>change view</dd></div><div><dt>H / R</dt><dd>horn / radio</dd></div><div><dt>T / Y</dt><dd>time / weather</dd></div><div><dt>Esc</dt><dd>menu</dd></div></dl>
+ <p style="margin:10px 0 0;font-size:12px;opacity:.7;max-width:90ch">An original game. People built from MakeHuman (CC0), movement from the CMU motion capture database, physics by Rapier. Sounds: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener" style="color:inherit">Oculus Audio Pack 01</a> by Oculus VR, LLC (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, edited), OpenGameArt recordings (CC0), and music by HoliznaCC0 (CC0).</p>
+ <dl id="keys"><div><dt>WASD</dt><dd>move, drive</dd></div><div><dt>Mouse</dt><dd>look (click first)</dd></div><div><dt>E</dt><dd>cars, counters, pick up</dd></div><div><dt>Click</dt><dd>hit, swing, fire, throw</dd></div><div><dt>Right click</dt><dd>aim</dd></div><div><dt>Q or 1 2 3</dt><dd>swap weapon</dd></div><div><dt>Shift</dt><dd>run, nitrous</dd></div><div><dt>Z</dt><dd>slow time</dd></div><div><dt>Space</dt><dd>handbrake, jump</dd></div><div><dt>C</dt><dd>change view</dd></div><div><dt>H / R</dt><dd>horn / radio</dd></div><div><dt>T / Y</dt><dd>time / weather</dd></div><div><dt>Esc</dt><dd>menu</dd></div></dl>
 </div>
 <button class="btn" id="xrow" hidden>Leave VR</button>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>

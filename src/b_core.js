@@ -32,7 +32,7 @@ const PXCAP=(GPU.soft?.35:Q===3?5:Q===2?(GPU.small?1.5:2.3):1.4)*1e6,basePx=()=>
 let pxr=basePx();renderer.setPixelRatio(pxr);
 
 /* uniforms that every city shader shares */
-const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uSun:{value:1},uNoise:{value:null}};
+const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uSun:{value:1},uStorm:{value:0},uBlow:{value:0},uNoise:{value:null}};
 { // tiling value noise, four octaves in four channels
  const n=256,d=new Uint8Array(n*n*4),rn=mkRng(99);
  for(let c=0;c<4;c++){const f=[8,16,32,64][c],g=Array.from({length:f*f},rn);
@@ -99,7 +99,7 @@ const skyUp=new THREE.Vector3(0,1,0);function updateSky(focus){
  /* the plan is turned under the sky as you move along a bend */
  sky.rotation.y=-WP.yaw;scene.environmentRotation.y=-WP.yaw;sunV.applyAxisAngle(skyUp,-WP.yaw);
  sun.color.lerpColors(A[3],B[3],t);sun.intensity=lerp(A[4],B[4],t)*(1-rn*.82);if(sunV.y<.07)sunV.y=.07;
- renderer.toneMappingExposure=lerp(A[5],B[5],t)*(1+rn*.12);
+ renderer.toneMappingExposure=lerp(A[5],B[5],t)*(1+rn*.12-.2*(W.storm||0)+(W.flash||0));
  scene.fog.color.copy(u.hor.value).multiplyScalar(.94);scene.fog.density=.00085+rn*.0028+(1-day)*.0006;
  // follow the player with the shadow box, snapped to shadow texels
  const s=2*SR/sun.shadow.mapSize.x*4,fx=round(focus.x/s)*s,fz=round(focus.z/s)*s;sun.target.position.set(fx,focus.y,fz);sun.position.copy(sunV).multiplyScalar(320).add(sun.target.position);

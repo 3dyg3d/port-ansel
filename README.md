@@ -14,13 +14,14 @@ Headset VR only works from an https address. Open that address in the headset's 
 
 | Computer | |
 | --- | --- |
-| WASD, Shift, Space | move or drive, run, jump or handbrake |
+| WASD, Shift, Space | move or drive, run or nitrous, jump or handbrake |
 | Mouse | look (click first) |
 | E | cars, counters, pick up |
 | Click, right click | hit, swing, fire or throw; aim |
 | Q or 1 2 3 | swap weapon |
 | C, H, R | change view, horn, radio |
 | T, Y | time of day, weather |
+| Z | slow time for a moment |
 
 | Headset | |
 | --- | --- |
@@ -30,6 +31,10 @@ Headset VR only works from an https address. Open that address in the headset's 
 | A, B | get in or out; jump or horn |
 
 The headset mode has been checked in a simulated Quest 3, not yet on a real one.
+
+## The street
+
+Police chase what they can see. When they lose you they search the last place you were seen, and they look for your clothes and your car, so change either. Crimes need a witness, who has to finish a phone call. Cars burn fuel, wear out and lose tyres. Pumps are green on the map, and the garage resprays, repairs and fits nitrous.
 
 ## Speed
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -e
-cd "$(dirname "$0")" && mkdir -p out && cp assets/* out/ && cat src/a_head.html src/b_core.js src/b1_warp.js src/c_city.js src/c1_rooms.js src/c2_detail.js src/d_actors.js src/d2_people.js src/e_sim.js src/e2_phys.js src/g_play.js src/e3_sound.js src/h_look.js src/f_game.js > out/index.html
+cd "$(dirname "$0")" && mkdir -p out && cp assets/* out/ && cat src/a_head.html src/b_core.js src/b1_warp.js src/c_city.js src/c1_rooms.js src/c2_detail.js src/d_actors.js src/d2_people.js src/e_sim.js src/e2_phys.js src/g_play.js src/e3_sound.js src/h_look.js src/g2_street.js src/f_game.js > out/index.html
 sed -n '/<script type="module">/,/<\/script>/p' out/index.html | sed '1d;$d' > out/chk.mjs && node --check out/chk.mjs && wc -c out/index.html
 python3 - <<'PY'
 import base64
