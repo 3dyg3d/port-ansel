@@ -47,9 +47,10 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 float nz(vec2 p){vec4 t=texture2D(uNoise,p);return t.x*.5+t.y*.26+t.z*.15+t.w*.09;}
 `;
 /* Patch a standard material: "body" runs where colour is known and may set gR gM gE gB (roughness, metalness, glow, bump) */
-function patch(mat,{attrs='',vert='',body,key}){
+function patch(mat,{attrs='',vert='',body,key,slope}){
+ if(slope){vert+='{float h0=hillW(vWP.xz);v_sl=vec2(hillW(vWP.xz+vec2(2.,0.))-h0,hillW(vWP.xz+vec2(0.,2.))-h0)*.5;}';body+='gB-=vec3(v_sl.x,0.,v_sl.y);'}
  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-  const vary=attrs.replace(/attribute (\w+) (\w+);/g,(m,t,n)=>(n==='bd'||n==='ri'?'flat ':'')+`varying ${t} v_${n};`),copy=[...attrs.matchAll(/attribute \w+ (\w+);/g)].map(m=>`v_${m[1]}=${m[1]};`).join('');
+  const vary=(slope?'varying vec2 v_sl;':'')+attrs.replace(/attribute (\w+) (\w+);/g,(m,t,n)=>(n==='bd'||n==='ri'?'flat ':'')+`varying ${t} v_${n};`),copy=[...attrs.matchAll(/attribute \w+ (\w+);/g)].map(m=>`v_${m[1]}=${m[1]};`).join('');
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+attrs+vary+'varying vec3 vWP,vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+copy+'\n#ifdef USE_INSTANCING\nvWP=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;vWN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);\n#else\nvWP=(modelMatrix*vec4(position,1.)).xyz;vWN=normalize(mat3(modelMatrix)*normal);\n#endif\n'+vert);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL+vary+'varying vec3 vWP,vWN;float gR,gM;vec3 gE,gB;')
    .replace('#include <color_fragment>','#include <color_fragment>\ngR=roughness;gM=metalness;gE=vec3(0.);gB=vec3(0.);\n'+body)
@@ -87,7 +88,7 @@ const C=h=>new THREE.Color(h),KEYS=[ // sun height, zenith, horizon, light colou
  [-.35,C('#050a16'),C('#141d2c'),C('#8fa9d8'),.32,1.15],[-.10,C('#12203f'),C('#5a4a5c'),C('#8fa0c8'),.3,1.12],[.0,C('#27457a'),C('#cc977f'),C('#ff9a62'),.9,1.0],
  [.14,C('#3d6fae'),C('#e6c3a2'),C('#ffb67c'),3.1,.86],[.34,C('#2f6cb8'),C('#c9d6dc'),C('#ffdfb8'),4.1,.74],[1.01,C('#2460ae'),C('#b4cfe2'),C('#fff3e2'),4.6,.68]];
 const W={hour:17.72,rain:0,rainT:0,flash:0};const sunV=new THREE.Vector3(),tmpC=C(0);
-function updateSky(focus){
+const skyUp=new THREE.Vector3(0,1,0);function updateSky(focus){
  const a=(W.hour-6)/12*PI,alt=sin(a)*.92-.02;sunV.set(cos(a)*.8,alt,.42+.1*sin(a)).normalize();
  let i=0;while(i<KEYS.length-2&&alt>KEYS[i+1][0])i++;const A=KEYS[i],B=KEYS[i+1],t=clamp((alt-A[0])/(B[0]-A[0]),0,1),u=sky.material.uniforms,rn=W.rain;
  u.zen.value.lerpColors(A[1],B[1],t);u.hor.value.lerpColors(A[2],B[2],t);u.sunC.value.lerpColors(A[3],B[3],t).multiplyScalar(alt<-.02?.12:1);
@@ -95,11 +96,13 @@ function updateSky(focus){
  const g=tmpC.setRGB(.42,.47,.5).multiplyScalar(.045+day*.8);u.zen.value.lerp(g,rn*.85);u.hor.value.lerp(g.multiplyScalar(1.12),rn*.8);u.sunC.value.multiplyScalar(1-rn*.9);
  u.cloud.value=.46+rn*.5;
  const moon=alt<-.02;if(moon)sunV.set(-.45,.75,.4).normalize();u.sunD.value.copy(sunV);
+ /* the plan is turned under the sky as you move along a bend */
+ sky.rotation.y=-WP.yaw;scene.environmentRotation.y=-WP.yaw;sunV.applyAxisAngle(skyUp,-WP.yaw);
  sun.color.lerpColors(A[3],B[3],t);sun.intensity=lerp(A[4],B[4],t)*(1-rn*.82);if(sunV.y<.07)sunV.y=.07;
  renderer.toneMappingExposure=lerp(A[5],B[5],t)*(1+rn*.12);
  scene.fog.color.copy(u.hor.value).multiplyScalar(.94);scene.fog.density=.00085+rn*.0028+(1-day)*.0006;
  // follow the player with the shadow box, snapped to shadow texels
- const s=2*SR/sun.shadow.mapSize.x*4,fx=round(focus.x/s)*s,fz=round(focus.z/s)*s;sun.target.position.set(fx,0,fz);sun.position.copy(sunV).multiplyScalar(320).add(sun.target.position);
+ const s=2*SR/sun.shadow.mapSize.x*4,fx=round(focus.x/s)*s,fz=round(focus.z/s)*s;sun.target.position.set(fx,focus.y,fz);sun.position.copy(sunV).multiplyScalar(320).add(sun.target.position);
  const k=round(alt*(abs(alt)<.2?40:14))+'|'+round(rn*4);
  if(k!==envKey){envKey=k;u.env.value=1;const old=envRT,xr=renderer.xr.enabled;renderer.xr.enabled=false;envRT=pmrem.fromScene(envScene,0,.1,100);renderer.xr.enabled=xr;u.env.value=0;scene.environment=envRT.texture;old?.dispose()}
  scene.environmentIntensity=lerp(1.25,.95,day);

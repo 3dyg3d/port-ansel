@@ -1,6 +1,6 @@
 # Port Ansel
 
-An original open-world city game that runs in the browser, on a computer, a phone or a VR headset. Walk, drive, step inside shops, take on eleven story jobs and try to lose the police.
+An original open-world city game that runs in the browser, on a computer, a phone or a VR headset. Streets curve, hills rise, and you can walk, drive, step inside shops, take on eleven story jobs and try to lose the police.
 
 ![Port Ansel](preview.jpg)
 
@@ -31,6 +31,10 @@ Headset VR only works from an https address. Open that address in the headset's 
 
 The headset mode has been checked in a simulated Quest 3, not yet on a real one.
 
+## Speed
+
+The game watches how fast your computer draws and turns down the expensive extras until it runs smoothly. If the menu says the browser is drawing without your graphics card, turn on graphics acceleration in the browser's settings. **Detail** in the menu sets the level by hand.
+
 ## Build
 
 `src/` holds the parts and `build.sh` joins them and embeds the people from `assets/`. It needs bash, Node and Python 3.
@@ -41,6 +45,8 @@ npm run build
 ```
 
 The checks in `tests/` run the game in headless Chrome (expected at `/usr/bin/google-chrome`). Build first, then for example `node tests/jobs.mjs` plays every job, and `node tests/quest.mjs` tries the hands, wheel and room-scale walking.
+
+The city is simulated on a flat square plan. `src/b1_warp.js` bends what is drawn, so the hills and curves can be reshaped there without touching traffic or collisions.
 
 `people/` is the pipeline that made `assets/people.bin`. Rebuilding it needs MakeHuman's data and the CMU motion files, which are not included.
 
