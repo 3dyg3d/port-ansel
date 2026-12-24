@@ -48,8 +48,10 @@ The checks in `tests/` run the game in headless Chrome (expected at `/usr/bin/go
 
 The city is simulated on a flat square plan. `src/b1_warp.js` bends what is drawn, so the hills and curves can be reshaped there without touching traffic or collisions.
 
-`people/` is the pipeline that made `assets/people.bin`. Rebuilding it needs MakeHuman's data and the CMU motion files, which are not included.
+`people/` is the pipeline that made `assets/people.bin`. Rebuilding it needs MakeHuman's data and the CMU motion files, which are not included. `sounds/build.py` cuts `assets/sounds.bin` from the recordings credited below.
 
 ## Credits
 
-People are built from [MakeHuman](http://www.makehumancommunity.org/) (CC0). Walking and running come from the [CMU motion capture database](http://mocap.cs.cmu.edu/). Rendering by [three.js](https://threejs.org/), physics by [Rapier](https://rapier.rs/).
+People are built from [MakeHuman](http://www.makehumancommunity.org/) (CC0). Movement comes from the [CMU motion capture database](http://mocap.cs.cmu.edu/). Rendering by [three.js](https://threejs.org/), physics by [Rapier](https://rapier.rs/).
+
+Sound effects are edited from [Oculus Audio Pack 01](https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/) by Oculus VR, LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other recordings come from [OpenGameArt](https://opengameart.org/) (CC0). Radio music is by HoliznaCC0 (CC0).
