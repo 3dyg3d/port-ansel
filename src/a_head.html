@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 #sub{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:min(620px,88vw);text-align:center;font-size:19px}
 #tip{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);background:rgba(8,30,33,.78);padding:8px 16px;border-radius:4px;white-space:nowrap}
 #big{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(48px,11vw,120px)/1 "Big Shoulders Display",sans-serif;text-align:center;opacity:0;transition:opacity .4s}
+#choice{position:fixed;left:50%;bottom:27%;transform:translateX(-50%);width:min(560px,92vw);background:rgba(8,30,33,.92);border-radius:6px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;z-index:5}#choice[hidden]{display:none}#choice p{margin:0 0 4px;font-size:18px}#choice h2{margin:0;font:900 40px/1 "Big Shoulders Display",sans-serif}#choice .btn{text-align:left;padding:10px 18px}#choice input{font:inherit;padding:12px;border-radius:4px;border:0}
 #touch{position:fixed;inset:0;pointer-events:none}
 #stick{position:absolute;left:26px;bottom:200px;width:128px;height:128px;border-radius:50%;background:rgba(238,244,240,.14);border:2px solid rgba(238,244,240,.45);pointer-events:auto}
 #stick i{position:absolute;left:39px;top:39px;width:46px;height:46px;border-radius:50%;background:rgba(238,244,240,.75)}
@@ -63,6 +64,7 @@ button:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
  <div id="speed" hidden><span id="kmh">0</span><small id="cname"></small><div id="dmg"><i></i></div><div id="fuel" class="gau"><i></i></div><div id="nos" class="gau" hidden><i></i></div></div>
  <div id="sub"></div><div id="tip" hidden></div><div id="big"></div>
 </div>
+<div id="choice" role="dialog" hidden></div>
 <div id="touch" hidden>
  <div id="stick"><i></i></div>
  <button class="tb" id="tGas">Run</button><button class="tb" id="tBrk">Brake</button><button class="tb" id="tHand">Drift</button><button class="tb" id="tWep" hidden>Swap</button><button class="tb" id="tUse">Get in</button><button class="tb" id="tCam">View</button>

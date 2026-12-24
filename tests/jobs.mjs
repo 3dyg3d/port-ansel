@@ -1,6 +1,6 @@
 import {open} from './open.mjs';const {b,p,shot}=await open(320,180,{q:'1'});
 console.log(await p.evaluate(()=>{const out=[],L=(...a)=>out.push(a.join(' '));localStorage.removeItem('portansel.m3');PA.play();const me=PA.me,S=n=>{for(let i=0;i<n;i++)PA.sim(.033)};
-for(let n=0;n<130;n++){S(30);if(!PA.job){S(100);if(!PA.job)continue;}const s=PA.job.s;const nm=PA.job.d.n;if(PA.job.d.free&&n>5&&window.fr)break;if(PA.job.d.free)window.fr=1;const foes=()=>PA.peds.filter(q=>(q.role==='foe')&&!q.ko&&!q.off);me.hp=100;L(nm,'|',s.text,'| heat',me.heat.toFixed(1),'foes',foes().length,PA.goal?Math.hypot(PA.goal.x-me.x,PA.goal.z-me.z).toFixed(0)+'m':'');
+for(let n=0;n<130;n++){S(30);if(!PA.job){S(100);if(!PA.job)continue;}const s=PA.job.s;const nm=PA.job.d.n;if(nm==='Low Water')break;if(PA.job.d.free&&n>5&&window.fr)break;if(PA.job.d.free)window.fr=1;const foes=()=>PA.peds.filter(q=>(q.role==='foe')&&!q.ko&&!q.off);me.hp=100;L(nm,'|',s.text,'| heat',me.heat.toFixed(1),'foes',foes().length,PA.goal?Math.hypot(PA.goal.x-me.x,PA.goal.z-me.z).toFixed(0)+'m':'');
 if(s.in){const c=PA.cars.find(c=>c.keep);me.x=c.x;me.z=c.z-1.6;S(1);PA.useCar();S(2);continue}
 if(s.lose){me.cool=99;S(3);continue}if(s.chase){PA.job.van.hp=0;S(2);continue}
 if(s.hold){for(let i=0;i<90&&PA.job&&PA.job.s===s;i++){me.hp=100;me.bust=0;S(30)}continue}

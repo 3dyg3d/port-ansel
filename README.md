@@ -1,6 +1,6 @@
 # Port Ansel
 
-An original open-world city game that runs in the browser, on a computer, a phone or a VR headset. Streets curve, hills rise, and you can walk, drive, step inside shops, take on eleven story jobs and try to lose the police.
+An original open-world city game that runs in the browser, on a computer, a phone or a VR headset. Streets curve, hills rise, and you can walk, drive, step inside shops, work through twenty-five story jobs with choices and three endings and try to lose the police.
 
 ![Port Ansel](preview.jpg)
 

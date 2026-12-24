@@ -100,11 +100,12 @@ const LODD=()=>QUEST?[4.5,17]:Q===1?[4,16]:Q===2?[9,32]:[15,48];
 let cnt3=null;function putPerson(row,d){const L=LODD(),k=d<L[0]*lodK?0:d<L[1]*lodK?1:2,v=LOOK[row].v;const a=cnt3[v][k];HU.vars[v].lod[k].ir.array[a]=row;cnt3[v][k]++}
 let lodK=1;
 function drawPeople(hide){if(!HU.ready)return;gunN=1;cnt3=HU.vars.map(()=>[0,0,0]);camera.getWorldPosition(v4);const cx=v4.x,cy=v4.y,cz=v4.z;const max2=(QUEST?70:Q===1?75:Q===2?120:160)*lodK;
- for(let n=0;n<peds.length;n++){const p=peds[n];if(p.off)continue;const d=hypot(p.x-cx,p.z-cz);if(d>max2||p.room&&d>34)continue;const row=n+1,L=LOOK[row],v=HU.vars[L.v],s=L.s;
+ for(let n=0;n<peds.length;n++){const p=peds[n];if(p.off||p.inCar)continue;const d=hypot(p.x-cx,p.z-cz);if(d>max2||p.room&&d>34)continue;const row=n+1,L=LOOK[row],v=HU.vars[L.v],s=L.s;
   if(p.rag){ragPose(p,v,s);p.ft&&(p.ft[0].on=p.ft[1].on=0)}else{const sp=abs(p.v),near=d<14*lodK+3,gy=groundY(p.x,p.z);const lift=moveBody(p,v,s,gy);if(d<40)poseX(p);
    if(near){if(d<5&&p.st!==1&&p.idle!=='phone'){const a=clamp(wrapA(atan2(cx-p.x,cz-p.z)-p.h),-1.1,1.1);p.lk=(p.lk||0)+((abs(a)<1.09?a:0)-(p.lk||0))*min(1,FD*3)}else p.lk=(p.lk||0)*.95+clamp(p.tr*.16,-.5,.5)*.05;twist(3,1,p.lk*.4);twist(4,1,p.lk*.45)}
    qroot.setFromAxisAngle(UPV,p.h);leanOf(p);if(p.fall>0){qtilt.setFromAxisAngle(XAX,-p.fall*1.5);qroot.multiply(qtilt)}const [fx,fz]=[sin(p.h),cos(p.h)],G=p.gy+(p.up||0);solveSkel(v,qroot,p.x+(fz*RO[0]+fx*RO[1])*s,G+lift*s*(1-p.fall)+p.fall*.12,p.z+(fz*RO[1]-fx*RO[0])*s,s);if(near)plant(p,v,s,G);if(p.mix>0){ragMix(p);p.mix-=FD*1.4}}
   if(p.gun&&d<60)weaponIn(p,row);writeSkel(row,v,s);putPerson(row,d)}
+ if(me.car)for(const p of peds)if(p.inCar&&!p.off)seatRider(p);
  if(!hide||me.car){const v=HU.vars[LOOK[0].v],s=LOOK[0].s;if(me.car){if(!hide){const c=me.car;Lq.fill(0);addClip('drive',0,1);twist(5,1,0);const st=c.steer*1.6;twist(6,0,-st*.35);twist(14,0,st*.35);hero.updateMatrixWorld();v4.set(.36*cabin.scale.x,cabin.position.y-.62,cabin.position.z-.30).applyMatrix4(hero.matrixWorld);qroot.setFromRotationMatrix(hero.matrixWorld);solveSkel(v,qroot,v4.x-0,v4.y,v4.z,s);
     // the hips joint sits at the seat, so slide the whole figure down onto it
     v3.set(0,v.J[0][1]*s-.12,0).applyQuaternion(qroot);for(let i=0;i<BONES;i++){Gp[i*3]-=v3.x;Gp[i*3+1]-=v3.y;Gp[i*3+2]-=v3.z}writeSkel(0,v,s);putPerson(0,3)}}
