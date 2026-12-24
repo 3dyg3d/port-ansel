@@ -234,7 +234,7 @@ function building1(Wl,P,x0,z0,x1,z1,o){const rm=claimRoom(x0,z0,x1,z1,o);const c
  const big=min(w,d);if(k>.5&&big>20&&R()<.8){H=rr(48,82)+k*60*R();st=R()<.55?2:3}else if(k>.22&&R()<.75){H=rr(20,44);st=pick([0,1,3,1,2])}else{H=rr(8,19);st=pick([0,0,1,1,0])}if(rm){st=rm.type==='cafe'||rm.type==='home'?1:0;H=min(H,24)}
  if(st===0){col=pick(PAL.brick);ww=rr(2.3,3)}else if(st===1){col=pick(PAL.plaster);ww=rr(2.4,3.2)}else if(st===2){col=pick(PAL.glass);fh=3.7;ww=1.7}else{col=pick(PAL.conc);fh=3.6;ww=2.8}
  col=col.map(v=>v*rr(.85,1.12));const shop=1,gh=4.4;H=gh+max(1,round((H-gh)/fh))*fh;const s=st+(shop?.5:0),trim=st===0?[.55,.51,.44]:col.map(v=>v*1.12);
- let a0=x0,b0=z0,a1=x1,b1=z1,y=yb;const tall=H>40;
+ let a0=x0,b0=z0,a1=x1,b1=z1,y=yb;const tall=H>40,nv=Wl.vols.length;
  if(tall){const ph=gh+fh*(2+floor(R()*3)),m=rr(2.5,5);Wl.vol(x0,yb-.1,z0,x1,yb+ph,z1,pick(PAL.conc),3.5,sd,fh,2.8);roofKit(P,x0,z0,x1,z1,yb+ph);a0+=m;b0+=m;a1-=m;b1-=m;y=yb+ph;
   if(R()<.6){const h2=y+floor((H-ph)/fh*.62)*fh;Wl.vol(a0,y,b0,a1,h2,b1,col,st,sd,fh,ww);P.box(a0-.2,h2-.5,b0-.2,a1+.2,h2+.4,b1+.2,trim);const q=rr(2,4);a0+=q;b0+=q;a1-=q;b1-=q;y=h2}
   Wl.vol(a0,y,b0,a1,yb+H,b1,col,st,sd,fh,ww);if(st===2)for(let i=0;i<=3;i++){const x=lerp(a0,a1,i/3);P.box(x-.15,y,b0-.35,x+.15,yb+H+1.5,b0,trim);P.box(x-.15,y,b1,x+.15,yb+H+1.5,b1+.35,trim)}
@@ -242,10 +242,11 @@ function building1(Wl,P,x0,z0,x1,z1,o){const rm=claimRoom(x0,z0,x1,z1,o);const c
  }else{Wl.vol(x0,rm?GH:yb-.1,z0,x1,yb+H,z1,col,s,sd,fh,ww);roofKit(P,x0,z0,x1,z1,yb+H);if(rm){P.A=0;buildRoom(P,rm);P.A=Wl.A}
   if(st<2){P.box(x0-.32,yb+H-.45,z0-.32,x1+.32,yb+H,z1+.32,trim);P.box(x0-.18,yb+H-.8,z0-.18,x1+.18,yb+H-.45,z1+.18,trim);P.box(x0-.16,yb+gh-.35,z0-.16,x1+.16,yb+gh,z1+.16,trim)}
   // balconies or fire stairs, so that house fronts have real depth
-  if(st<2&&H>11&&R()<.65)for(const f of o){if(R()<.35)continue;const L=f.ax?w:d,n=max(1,round(L/ww)),cw=L/n,step=1+floor(R()*2);for(let y=yb+gh;y<yb+H-3;y+=fh)for(let i=1;i<n;i+=1+step){const t=(i+.5)*cw,rail=[.09,.1,.1];
+  if(st<2&&H>11&&R()<.65)for(const f of o){if(R()<.35)continue;f.bal=1;const L=f.ax?w:d,n=max(1,round(L/ww)),cw=L/n,step=1+floor(R()*2);for(let y=yb+gh;y<yb+H-3;y+=fh)for(let i=1;i<n;i+=1+step){const t=(i+.5)*cw,rail=[.09,.1,.1];
     const b=(u0,y0,v0,u1,y1,v1,c)=>f.ax?P.box(x0+u0,y0,f.s>0?z1+v0:z0-v1,x0+u1,y1,f.s>0?z1+v1:z0-v0,c):P.box(f.s>0?x1+v0:x0-v1,y0,z0+u0,f.s>0?x1+v1:x0-v0,y1,z0+u1,c);
     b(t-1.05,y+.55,0,t+1.05,y+.67,1,[.5,.49,.46]);b(t-1.05,y+1.5,.95,t+1.05,y+1.55,1,rail);for(let r=0;r<=(Q>1?8:3);r++){const u=t-1.03+r*2.06/(Q>1?8:3);b(u-.015,y+.67,.96,u+.015,y+1.5,.99,rail)}b(t-1.05,y+1.5,0,t-1.01,y+1.55,1,rail);b(t+1.01,y+1.5,0,t+1.05,y+1.55,1,rail)}}
  }
+ if(Q>2)shapeUp(Wl,P,{x0,z0,x1,z1,o,st,sd,col,H,fh,ww,gh,yb,trim,tall,rm,parts:Wl.vols.slice(nv).filter(v=>v.st<4).map((v,i,l)=>({...v,top:i===l.length-1}))});
  // awnings and shop signs on street sides
  for(const f of o){const L=f.ax?w:d,n=max(1,floor(L/9));for(let i=0;i<n;i++){const t=(i+.5)*L/n,h=min(2.4,L/n*.36);const off=.36,id=rm?rm.sign:floor(R()*32)%27,u=(id%4)/4,v=1-floor(id/4)/8-1/8,y0=yb+3.42,y1=y0+h*.36;
    const S=(a,b)=>f.ax?[x0+a,b,f.s>0?z1+off:z0-off]:[f.s>0?x1+off:x0-off,b,z0+a];const fl=(f.ax&&f.s<0)||(!f.ax&&f.s>0);const q=[S(t-h,y0),S(t+h,y0),S(t+h,y1),S(t-h,y1)];if(fl){[q[0],q[1]]=[q[1],q[0]];[q[2],q[3]]=[q[3],q[2]]}

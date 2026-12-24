@@ -61,6 +61,6 @@ The city is simulated on a flat square plan. `src/b1_warp.js` bends what is draw
 
 People are built from [MakeHuman](http://www.makehumancommunity.org/) (CC0). Movement comes from the [CMU motion capture database](http://mocap.cs.cmu.edu/). Rendering by [three.js](https://threejs.org/), physics by [Rapier](https://rapier.rs/).
 
-The Ultra materials are photographs from [Poly Haven](https://polyhaven.com/) (CC0), and the Ultra skins are MakeHuman's (CC0). `people/ultra.py` packs both.
+The Ultra materials are photographs from [Poly Haven](https://polyhaven.com/) (CC0), and the Ultra skins are MakeHuman's (CC0). The strands of hair on High and Ultra are MakeHuman hairstyles (CC0), some by Margaret Toigo, culturalibre and RehmanPolanski. `people/ultra.py` and `people/hair.py` pack them.
 
 Sound effects are edited from [Oculus Audio Pack 01](https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/) by Oculus VR, LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other recordings come from [OpenGameArt](https://opengameart.org/) (CC0). Radio music is by HoliznaCC0 (CC0).

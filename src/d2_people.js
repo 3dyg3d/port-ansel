@@ -13,10 +13,10 @@ const HSET=`mat4 sk=bm(hb.x)*hw.x+bm(hb.y)*hw.y+bm(hb.z)*hw.z+bm(hb.w)*hw.w;vR=h
 const humanMat=new THREE.MeshStandardMaterial({roughness:.7,side:THREE.DoubleSide}),humanDepth=new THREE.MeshDepthMaterial({side:THREE.DoubleSide});
 const skinT=new THREE.Texture();skinT.flipY=true;skinT.generateMipmaps=true;skinT.minFilter=THREE.LinearMipmapLinearFilter;skinT.anisotropy=4;
 humanMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{bones:{value:boneT},skinT:{value:skinT}});
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HV+'varying vec3 vWP;'+ph('flat varying float kV;'))
-  .replace('#include <beginnormal_vertex>',HSET+`vec3 objectNormal=normalize(mat3(sk)*normal);vM=floor(hp.w*32767.+.5);vU=huv*4.;kS=bt(63.).rgb;kT=bt(64.).rgb;kL=bt(65.).rgb;kH=bt(66.).rgb;kP=bt(67.);${ph('kV=bt(63.).a;')}`)
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HV+'varying vec3 vWP;'+ph('flat varying float kV;')+(Q>2?'flat varying float kHn;':''))
+  .replace('#include <beginnormal_vertex>',HSET+`vec3 objectNormal=normalize(mat3(sk)*normal);vM=floor(hp.w*32767.+.5);vU=huv*4.;kS=bt(63.).rgb;kT=bt(64.).rgb;kL=bt(65.).rgb;kH=bt(66.).rgb;kP=bt(67.);${ph('kV=bt(63.).a;')}${Q>2?'kHn=bt(66.).a;':''}`)
   .replace('#include <begin_vertex>','vec3 transformed=(sk*vec4(vR,1.)).xyz;vWP=transformed;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL+PHG+`${ph('uniform mediump sampler2DArray uSK;')}uniform sampler2D skinT;${ph('flat varying float kV;')}flat varying float vM;varying vec2 vU;varying vec3 vR,vWP;flat varying vec3 kS,kT,kL,kH;flat varying vec4 kP;float gR;vec3 gE,gB;
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL+PHG+`${ph('uniform mediump sampler2DArray uSK;')}uniform sampler2D skinT;${ph('flat varying float kV;')}${Q>2?'flat varying float kHn;':''}flat varying float vM;varying vec2 vU;varying vec3 vR,vWP;flat varying vec3 kS,kT,kL,kH;flat varying vec4 kP;float gR;vec3 gE,gB;
 float ln(float d,float w){return 1.-smoothstep(w,w+max(fwidth(d),.0006),abs(d));}`)
  .replace('#include <color_fragment>',`gE=vec3(0.);gB=vec3(0.);gR=.8;vec3 c=vec3(.5);float dist=distance(cameraPosition,vWP),nr=1.-smoothstep(4.,16.,dist);
 if(vM<.5){ // skin
@@ -38,7 +38,7 @@ float f1=SN(vec2(abs(x)*1.1+y*.5,y*1.5-abs(x)*1.2)+kP.y*9.),f2=SN(vec2(along*2.6
  if(vU.y<0.)discard;float y=vR.y,tw=step(.5,fract((vR.x+vR.z-y)*260.))*nr;c=kL*(.84+.3*nz(vR.xy*2.1+kP.y*5.))*(1.-.12*tw);c=mix(c,c*1.45+.012,kP.y*.6*smoothstep(.25,.0,abs(y-.52))*smoothstep(.02,.09,vR.z));
  c*=1.-.35*ln(vU.y-.018,.0008);c*=1.-.35*ln(vR.z+.01,.0012)*step(.09,abs(vR.x));float fl=vR.z>0.?ln(vR.x-.012,.0010)*step(.80,y):0.;c*=1.-.35*fl;float pk=vR.z>0.?ln(abs(vR.x)-.115+(.95-y)*.35,.0012)*step(.84,y)*step(y,.95):0.;c*=1.-.45*pk;float kn=smoothstep(.13,.0,abs(y-.5))+smoothstep(.2,.02,abs(y-.1))+smoothstep(.12,.0,abs(y-.86)),tf=texture2D(uNoise,vec2(vR.x*.7+vR.z*.9,y*2.6+vR.z*.8)+kP.y).x;c*=1.-(.3-.5*smoothstep(.2,.8,tf))*min(kn,1.)*.8;gB=vec3(nz(vR.xy*13.)-.5,nz(vR.zy*13.)-.5,0.)*.4*nr+vec3(tf-.5,(tf-.5)*1.4,.5-tf)*min(kn,1.)*.8;gR=.9;${ph(`if(uPh>.5){vec2 P=vec2(vR.x+vR.z*.9,y)/.34;vec3 n=phN(P,14),q=phR(P,14);c*=mix(1.,dot(q,vec3(.25,.45,.3)),.85);gB+=vec3(n.x,n.y,-n.x*.6)*.7;gR=mix(.9,n.z,.6);}`)}
 }else if(vM<3.5||vM>6.5){ // hair and lashes
- float sr=h11(floor(vU.y*420.));if(vM<3.5&&vU.x*.1<sr*.011-.001)discard;if(vM>6.5&&sr<.45)discard;float st=h11(floor(vU.y*260.)+7.),s2=nz(vec2(vU.y*9.,vR.y*1.4));c=kH*(.45+.75*st*(.4+.6*nr)+.5*s2);gR=.42;gB=vec3(st-.5,(s2-.5)*.6,sr-.5)*.55;if(vM>6.5)c=vec3(.01);
+${Q>2?'if(vM<3.5&&kHn>1.5)discard;':''} float sr=h11(floor(vU.y*420.));if(vM<3.5&&vU.x*.1<sr*.011-.001)discard;if(vM>6.5&&sr<.45)discard;float st=h11(floor(vU.y*260.)+7.),s2=nz(vec2(vU.y*9.,vR.y*1.4));c=kH*(.45+.75*st*(.4+.6*nr)+.5*s2);gR=.42;gB=vec3(st-.5,(s2-.5)*.6,sr-.5)*.55;if(vM>6.5)c=vec3(.01);
 }else if(vM<4.5){ // shoes
  float sole=step(vU.y,.0235);vec3 up=mix(kL*.5+.02,vec3(.55,.54,.5),step(.6,kP.y));c=mix(up,mix(vec3(.03),vec3(.6,.58,.54),step(.45,kP.y)),sole);float lc=step(.42,vU.x)*step(vU.x,.66)*step(.052,vU.y)*step(.5,fract(vU.x*40.));c=mix(c,vec3(.7),lc*.7*nr);c*=1.-.3*ln(vU.x-.80,.002)*(1.-sole);gR=.5;
 }else{ // eyes
@@ -101,7 +101,7 @@ function plant(p,v,s,gy){const dt=min(FD,.05),sp=abs(p.v),off=sp>2.9||p.act?.ful
   const rot=(j,from,to)=>{kr.setFromUnitVectors(from.normalize(),to.normalize());const l=j*4;qr.set(Gq[l],Gq[l+1],Gq[l+2],Gq[l+3]).premultiply(kr);Gq[l]=qr.x;Gq[l+1]=qr.y;Gq[l+2]=qr.z;Gq[l+3]=qr.w};
   const kx=v4.x,ky=v4.y,kz=v4.z,sx=Gp[F*3]-Gp[S*3],sy=Gp[F*3+1]-Gp[S*3+1],sz=Gp[F*3+2]-Gp[S*3+2];rot(T,kB,v4);const dx=kA.x+kD.x-Gp[F*3],dy=kA.y+kD.y-Gp[F*3+1],dz=kA.z+kD.z-Gp[F*3+2];Gp[S*3]=kA.x+kx;Gp[S*3+1]=kA.y+ky;Gp[S*3+2]=kA.z+kz;rot(S,kB.set(sx,sy,sz),v4.set(kD.x-kx,kD.y-ky,kD.z-kz));for(const j of[F,B]){Gp[j*3]+=dx;Gp[j*3+1]+=dy;Gp[j*3+2]+=dz}}}
 const LODD=()=>QUEST?[4.5,17]:Q===1?[4,16]:Q===2?[9,32]:[15,48];
-let cnt3=null;function putPerson(row,d){const L=LODD(),k=d<L[0]*lodK?0:d<L[1]*lodK?1:2,v=LOOK[row].v;const a=cnt3[v][k];HU.vars[v].lod[k].ir.array[a]=row;cnt3[v][k]++}
+let cnt3=null;function putPerson(row,d){const L=LODD(),k=d<L[0]*lodK?0:d<L[1]*lodK?1:2,v=LOOK[row].v;const a=cnt3[v][k];HU.vars[v].lod[k].ir.array[a]=row;cnt3[v][k]++;if(HU.hair)hairFor(row,v,k===0)}
 let lodK=1;
 function drawPeople(hide){if(!HU.ready)return;gunN=1;cnt3=HU.vars.map(()=>[0,0,0]);camera.getWorldPosition(v4);const cx=v4.x,cy=v4.y,cz=v4.z;const max2=(QUEST?70:Q===1?75:Q===2?120:160)*lodK;
  for(let n=0;n<peds.length;n++){const p=peds[n];if(p.off||p.inCar)continue;const d=hypot(p.x-cx,p.z-cz);if(d>max2||p.room&&d>34)continue;const row=n+1,L=LOOK[row],v=HU.vars[L.v],s=L.s;
@@ -114,7 +114,7 @@ function drawPeople(hide){if(!HU.ready)return;gunN=1;cnt3=HU.vars.map(()=>[0,0,0
     // the hips joint sits at the seat, so slide the whole figure down onto it
     v3.set(0,v.J[0][1]*s-.12,0).applyQuaternion(qroot);for(let i=0;i<BONES;i++){Gp[i*3]-=v3.x;Gp[i*3+1]-=v3.y;Gp[i*3+2]-=v3.z}writeSkel(0,v,s);putPerson(0,3)}}
   else{me.k=0;const gy=groundY(me.x,me.z),air=me.y>gy+.08;me.idle=me.held?'hold':'idle';const lift=moveBody(me,v,s,gy);if(air){twist(9,0,-.5);twist(10,0,.55);twist(18,0,.6)}poseX(me);qroot.setFromAxisAngle(UPV,me.h);leanOf(me);const [fx,fz]=[sin(me.h),cos(me.h)],G=air?me.y:me.gy;solveSkel(v,qroot,me.x+(fz*RO[0]+fx*RO[1])*s,G+lift*s,me.z+(fz*RO[1]-fx*RO[0])*s,s);if(!air)plant(me,v,s,G);weaponIn(me,0);writeSkel(0,v,s);putPerson(0,Q===1?2:0)}}
- HU.vars.forEach((v,i)=>v.lod.forEach((l,k)=>{const n=cnt3[i][k];l.g.instanceCount=n;l.m.visible=n>0;l.m.castShadow=k===2||Q>1||k===1;if(n)l.ir.needsUpdate=true}));boneT.needsUpdate=true}
+ HU.vars.forEach((v,i)=>v.lod.forEach((l,k)=>{const n=cnt3[i][k];l.g.instanceCount=n;l.m.visible=n>0;l.m.castShadow=k===2||Q>1||k===1;if(n)l.ir.needsUpdate=true}));if(HU.hair)hairDone();boneT.needsUpdate=true}
 /* the same model's hands, for VR controllers */
 function makeHands(){const v=HU.vars[1],l=v.lod[0],g=l.g,p=g.attributes.hp,hb=g.attributes.hb,hw=g.attributes.hw,ix=g.index.array;[0,1].forEach(side=>{const bone=side?16:8,ok=i=>{let w=0;for(let k=0;k<4;k++)if(hb.getComponent(i,k)===bone)w+=hw.getComponent(i,k);return w>.45},out=[],o=v.J[bone],P=i=>new THREE.Vector3(p.getX(i)*2.2-o[0],p.getY(i)*2.2-o[1],p.getZ(i)*2.2-o[2]);
   const c=new THREE.Vector3();let n=0;for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],d=ix[t+2];if(round(p.getW(a)*32767)!==0||!ok(a)||!ok(b)||!ok(d))continue;for(const i of[a,b,d]){const q=P(i);out.push(q);c.add(q);n++}}if(!n)return;c.multiplyScalar(1/n);const f=c.clone().normalize();let th=new THREE.Vector3(0,0,1);th.addScaledVector(f,-th.dot(f)).normalize();const r=new THREE.Vector3().crossVectors(f,th),m=new THREE.Matrix4().makeBasis(r,th,f.clone().negate()).transpose();
