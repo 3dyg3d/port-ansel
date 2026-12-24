@@ -20,7 +20,7 @@ humanMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{bones:{value:boneT},ski
 float ln(float d,float w){return 1.-smoothstep(w,w+max(fwidth(d),.0006),abs(d));}`)
  .replace('#include <color_fragment>',`gE=vec3(0.);gB=vec3(0.);gR=.8;vec3 c=vec3(.5);float dist=distance(cameraPosition,vWP),nr=1.-smoothstep(4.,16.,dist);
 if(vM<.5){ // skin
- vec3 m=texture2D(skinT,vU).rgb;float n1=nz(vR.xy*3.1+kP.xy),n2=nz(vR.zy*21.);c=kS*(.90+.2*n1);c=mix(c,c*vec3(1.12,.86,.82),smoothstep(.45,.75,nz(vR.xy*5.+3.))*.5);
+ vec3 m=texture2D(skinT,vU).rgb;float n1=nz(vR.xy*3.1+kP.xy),n2=nz(vR.zy*21.);c=kS*(.86+.28*n1);c*=1.+(nz(vR.xy*26.+vR.zz*19.)-.5)*.26*nr;c=mix(c,c*vec3(1.12,.86,.82),smoothstep(.45,.75,nz(vR.xy*5.+3.))*.5);
  c=mix(c,mix(c*vec3(.95,.55,.52),vec3(.42,.12,.11),.22),m.r*.8);c=mix(c,kH*.75+.01,smoothstep(kP.z>.5?.2:.5,.9,m.g)*.86);
  float beard=m.b*kP.w;c=mix(c,kH*.8+c*.12,beard*(.45+.5*nz(vR.xy*42.)));gR=mix(.56,.42,smoothstep(.4,.7,n1));gR=mix(gR,.34,m.r);gB=vec3(n2-.5,nz(vR.yx*33.)-.5,0.)*.13*nr;
 }else if(vM<1.5){ // top: jacket, shirt or tee
@@ -29,10 +29,14 @@ if(vM<.5){ // skin
  if(st<.5){float zip=tor&&vR.z>0.?1.-smoothstep(.004,.0052,abs(x)):0.;c*=1.-.4*hem;c=mix(c,vec3(.42)*(.6+.8*step(.5,fract(y*180.))),zip);float pk=tor&&vR.z>0.?ln(abs(x)-.095-(y-1.)*.12,.0016)*step(.92,y)*step(y,1.05):0.;c*=1.-.6*pk;float yoke=ln(y-1.33,.0012)*(tor?1.:0.);c*=1.-.3*yoke;gR=.62;if(e<.035)c*=.8+.25*step(.5,fract((x+vR.z+fa*.3)*150.))*nr;}
  else if(st<1.5){vec2 q=vec2(vR.x+vR.z*step(.12,abs(x)),y)*26.;float ck=(step(.62,fract(q.x))+step(.62,fract(q.y)))*.5;c=mix(c,c*mix(.45,1.5,kP.y),ck*step(.3,kP.y));float pl=tor&&vR.z>0.?ln(abs(x)-.016,.0008):0.;c*=1.-.35*pl;float bt=tor&&vR.z>0.?1.-smoothstep(.0042,.0052,length(vec2(x,(fract(y/.085)-.5)*.085))):0.;c=mix(c,vec3(.75),bt*nr);c*=1.-.3*hem;}
  else{c*=1.-.25*hem;if(kP.y>.55&&tor){float b=step(1.16,y)*step(y,1.25);c=mix(c,mix(vec3(.85),kL,.5),b*.9);}}
- gB=(vec3(wv-.5,nz(vR.yz*14.)-.5,0.)*.16+vec3(0.,ln(e-.03,.004)*.3,0.))*nr+(vec3(nz(vec2(x*3.+y*2.2,y*5.-abs(x)*4.)+kP.y*9.)-.5,nz(vec2(x*2.5-3.,y*7.+abs(x)*5.))-.5,0.))*.55*(1.-.6*smoothstep(1.2,1.4,y));
+ gB=(vec3(wv-.5,nz(vR.yz*14.)-.5,0.)*.16+vec3(0.,ln(e-.03,.004)*.3,0.))*nr;
+ float arm=smoothstep(.16,.24,abs(x)),along=abs(x)*.75-y*.9;
+#define SN(p) texture2D(uNoise,p).x
+float f1=SN(vec2(abs(x)*1.1+y*.5,y*1.5-abs(x)*1.2)+kP.y*9.),f2=SN(vec2(along*2.6+kP.x,(abs(x)+y)*.7+vR.z*1.2)),wst=smoothstep(.22,.0,abs(y-1.03))*(1.-arm),f3=SN(vec2(x*.5+vR.z*.5+kP.y,y*3.4+abs(x)*.7));
+ float fold=mix(mix(f1,f3,wst*.75),f2,arm*.8);c*=.84+.28*smoothstep(.2,.8,fold);c*=1.+(nz(vec2(vR.x+vR.z,vR.y)*31.)-.5)*.34*nr;c=mix(c,vec3(dot(c,vec3(.3,.55,.15))),.14);gB+=(vec3(fold-.5,f1-.5,f2-.5))*.55;gB+=(vec3(nz(vec2(x*3.+y*2.2,y*5.-abs(x)*4.)+kP.y*9.)-.5,nz(vec2(x*2.5-3.,y*7.+abs(x)*5.))-.5,0.))*.30*(1.-.6*smoothstep(1.2,1.4,y));
 }else if(vM<2.5){ // trousers
  if(vU.y<0.)discard;float y=vR.y,tw=step(.5,fract((vR.x+vR.z-y)*260.))*nr;c=kL*(.84+.3*nz(vR.xy*2.1+kP.y*5.))*(1.-.12*tw);c=mix(c,c*1.45+.012,kP.y*.6*smoothstep(.25,.0,abs(y-.52))*smoothstep(.02,.09,vR.z));
- c*=1.-.35*ln(vU.y-.018,.0008);c*=1.-.35*ln(vR.z+.01,.0012)*step(.09,abs(vR.x));float fl=vR.z>0.?ln(vR.x-.012,.0010)*step(.80,y):0.;c*=1.-.35*fl;float pk=vR.z>0.?ln(abs(vR.x)-.115+(.95-y)*.35,.0012)*step(.84,y)*step(y,.95):0.;c*=1.-.45*pk;gB=vec3(nz(vR.xy*13.)-.5,nz(vR.zy*13.)-.5,0.)*.4*nr;gR=.9;
+ c*=1.-.35*ln(vU.y-.018,.0008);c*=1.-.35*ln(vR.z+.01,.0012)*step(.09,abs(vR.x));float fl=vR.z>0.?ln(vR.x-.012,.0010)*step(.80,y):0.;c*=1.-.35*fl;float pk=vR.z>0.?ln(abs(vR.x)-.115+(.95-y)*.35,.0012)*step(.84,y)*step(y,.95):0.;c*=1.-.45*pk;float kn=smoothstep(.13,.0,abs(y-.5))+smoothstep(.2,.02,abs(y-.1))+smoothstep(.12,.0,abs(y-.86)),tf=texture2D(uNoise,vec2(vR.x*.7+vR.z*.9,y*2.6+vR.z*.8)+kP.y).x;c*=1.-(.3-.5*smoothstep(.2,.8,tf))*min(kn,1.)*.8;gB=vec3(nz(vR.xy*13.)-.5,nz(vR.zy*13.)-.5,0.)*.4*nr+vec3(tf-.5,(tf-.5)*1.4,.5-tf)*min(kn,1.)*.8;gR=.9;
 }else if(vM<3.5||vM>6.5){ // hair and lashes
  float sr=h11(floor(vU.y*420.));if(vM<3.5&&vU.x*.1<sr*.011-.001)discard;if(vM>6.5&&sr<.45)discard;float st=h11(floor(vU.y*260.)+7.),s2=nz(vec2(vU.y*9.,vR.y*1.4));c=kH*(.45+.75*st*(.4+.6*nr)+.5*s2);gR=.42;gB=vec3(st-.5,(s2-.5)*.6,sr-.5)*.55;if(vM>6.5)c=vec3(.01);
 }else if(vM<4.5){ // shoes
@@ -42,7 +46,7 @@ if(vM<.5){ // skin
 diffuseColor.rgb=c;gE+=c*vec3(1.,.62,.32)*uNight*.05;`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(gR,gR*.6,uWet*.5);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gB,0.)).xyz);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;')
  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-if(vM<.5){float k=saturate(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.20,.05,.03)*(1.-k)*(1.-k)*(uSun*.5+.05);}`)};
+if(vM<.5){float k=saturate(dot(normal,normalize(vViewPosition)));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.16,.05,.035)*(1.-k)*(1.-k)*(uSun*.5+.05);}else if(vM<2.5){float k=saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse*=1.+.9*(1.-k)*(1.-k)*(1.-k);}`)};
 humanMat.customProgramCacheKey=()=>'human2';
 humanDepth.onBeforeCompile=s=>{s.uniforms.bones={value:boneT};Object.assign(s.uniforms,WU);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HV).replace('#include <begin_vertex>',HSET+'vM=0.;vU=vec2(0.);kS=kT=kL=kH=vec3(0.);kP=vec4(0.);vec3 transformed=(sk*vec4(vR,1.)).xyz;')};humanDepth.customProgramCacheKey=()=>'human2d';
 /* people drawn again as surface normals, so contact shadows fall on them and not through them */

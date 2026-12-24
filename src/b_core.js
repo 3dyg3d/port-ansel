@@ -47,16 +47,19 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 float nz(vec2 p){vec4 t=texture2D(uNoise,p);return t.x*.5+t.y*.26+t.z*.15+t.w*.09;}
 `;
 /* Patch a standard material: "body" runs where colour is known and may set gR gM gE gB (roughness, metalness, glow, bump) */
-function patch(mat,{attrs='',vert='',body,key,slope}){
+function patch(mat,{attrs='',vert='',body,key,slope,fn='',spec,soft}){
  if(slope){vert+='{float h0=hillW(vWP.xz);v_sl=vec2(hillW(vWP.xz+vec2(2.,0.))-h0,hillW(vWP.xz+vec2(0.,2.))-h0)*.5;}';body+='gB-=vec3(v_sl.x,0.,v_sl.y);'}
  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   const vary=(slope?'varying vec2 v_sl;':'')+attrs.replace(/attribute (\w+) (\w+);/g,(m,t,n)=>(n==='bd'||n==='ri'?'flat ':'')+`varying ${t} v_${n};`),copy=[...attrs.matchAll(/attribute \w+ (\w+);/g)].map(m=>`v_${m[1]}=${m[1]};`).join('');
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+attrs+vary+'varying vec3 vWP,vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+copy+'\n#ifdef USE_INSTANCING\nvWP=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;vWN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);\n#else\nvWP=(modelMatrix*vec4(position,1.)).xyz;vWN=normalize(mat3(modelMatrix)*normal);\n#endif\n'+vert);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL+vary+'varying vec3 vWP,vWN;float gR,gM;vec3 gE,gB;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL+vary+'varying vec3 vWP,vWN;float gR,gM;vec3 gE,gB;'+fn)
    .replace('#include <color_fragment>','#include <color_fragment>\ngR=roughness;gM=metalness;gE=vec3(0.);gB=vec3(0.);\n'+body)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gB,0.)).xyz);')
-   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;')};
+   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gE;');
+  if(soft)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);'); // leaves and blades are lit the same from both sides
+  if(spec)s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+material.specularColor*=${spec};material.specularF90*=${spec};`)};
  mat.customProgramCacheKey=()=>key;return mat;
 }
 
@@ -73,6 +76,8 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,20),new THREE.ShaderMa
   c=mix(c,cc,k*.92*smoothstep(.0,.16,v.y));
   if(uNight>.2){vec2 s=floor(v.xz/(v.y+.35)*230.);float b=h21(s);c+=step(.9975,b)*uNight*(1.-k)*.55*fract(b*7e3);}
  }else c=mix(hor,hor*.22,smoothstep(0.,-.1,v.y));
+ if(env>.5){float l=dot(c,vec3(.3,.55,.15)),dn=smoothstep(-.02,-.25,v.y);c=mix(c,l*vec3(1.05,1.,.92),.55);c+=dn*(hor*.16+sunC*.06)*vec3(1.05,.97,.86)*uSun;} // light bounced off walls and ground is softer and less blue
+
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -85,8 +90,8 @@ sun.shadow.mapSize.setScalar(Q===1?1024:Q===2?2048:4096);sun.shadow.normalBias=.
 const pmrem=new THREE.PMREMGenerator(renderer),envScene=new THREE.Scene();let envRT=null,envKey='';
 const envSky=new THREE.Mesh(new THREE.SphereGeometry(50,32,20),sky.material);envScene.add(envSky);
 const C=h=>new THREE.Color(h),KEYS=[ // sun height, zenith, horizon, light colour, light power, exposure
- [-.35,C('#050a16'),C('#141d2c'),C('#8fa9d8'),.32,1.15],[-.10,C('#12203f'),C('#5a4a5c'),C('#8fa0c8'),.3,1.12],[.0,C('#27457a'),C('#cc977f'),C('#ff9a62'),.9,1.0],
- [.14,C('#3d6fae'),C('#e6c3a2'),C('#ffb67c'),3.1,.86],[.34,C('#2f6cb8'),C('#c9d6dc'),C('#ffdfb8'),4.1,.74],[1.01,C('#2460ae'),C('#b4cfe2'),C('#fff3e2'),4.6,.68]];
+ [-.35,C('#050a16'),C('#141d2c'),C('#8fa9d8'),.32,1.15],[-.10,C('#12203f'),C('#5a4a5c'),C('#8fa0c8'),.3,1.12],[.0,C('#2e4c74'),C('#cc977f'),C('#ff9a62'),1.1,1.22],
+ [.14,C('#4776a8'),C('#e6c3a2'),C('#ffb67c'),3.5,1.02],[.34,C('#2f6cb8'),C('#c9d6dc'),C('#ffdfb8'),4.3,.84],[1.01,C('#2460ae'),C('#b4cfe2'),C('#fff3e2'),4.6,.74]];
 const W={hour:17.72,rain:0,rainT:0,flash:0};const sunV=new THREE.Vector3(),tmpC=C(0);
 const skyUp=new THREE.Vector3(0,1,0);function updateSky(focus){
  const a=(W.hour-6)/12*PI,alt=sin(a)*.92-.02;sunV.set(cos(a)*.8,alt,.42+.1*sin(a)).normalize();
@@ -105,7 +110,7 @@ const skyUp=new THREE.Vector3(0,1,0);function updateSky(focus){
  const s=2*SR/sun.shadow.mapSize.x*4,fx=round(focus.x/s)*s,fz=round(focus.z/s)*s;sun.target.position.set(fx,focus.y,fz);sun.position.copy(sunV).multiplyScalar(320).add(sun.target.position);
  const k=round(alt*(abs(alt)<.2?40:14))+'|'+round(rn*4);
  if(k!==envKey){envKey=k;u.env.value=1;const old=envRT,xr=renderer.xr.enabled;renderer.xr.enabled=false;envRT=pmrem.fromScene(envScene,0,.1,100);renderer.xr.enabled=xr;u.env.value=0;scene.environment=envRT.texture;old?.dispose()}
- scene.environmentIntensity=lerp(1.25,.95,day);
+ scene.environmentIntensity=lerp(1.25,1.14,day)+.55*sstep(-.05,.1,alt)*(1-sstep(.2,.6,alt));
  U.uWet.value=W.wet;
 }
 W.wet=.12;
