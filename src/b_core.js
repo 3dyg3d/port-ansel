@@ -5,6 +5,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 /* ---------- basics ---------- */
@@ -16,10 +17,10 @@ const mkRng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math
 const R=mkRng(7341),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[floor(R()*a.length)],rnd=Math.random;
 const isTouch=matchMedia('(pointer:coarse)').matches;
 const store={has(k){return this.get(k)!=null},get(k){try{return JSON.parse(localStorage.getItem('portansel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('portansel.'+k,JSON.stringify(v))}catch{}}};
-const QN=['auto','low','medium','high'];let qSet=store.get('q')??0;
+const QN=['auto','low','medium','high','ultra'];let qSet=store.get('q')??0;
 /* which graphics chip draws this, so that a modest one starts with a lighter picture */
 const GPU=(()=>{let n='';try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext()}catch{}return{n,soft:/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n),small:/intel(?!.*arc)|radeon(\(tm\))? (vega \d+ )?graphics|mali|adreno|powervr/i.test(n)}})();
-const Q=qSet||(isTouch||GPU.soft?1:2); // 1 low, 2 medium, 3 high (only when asked for)
+const Q=qSet||(isTouch||GPU.soft?1:2); // 1 low, 2 medium, 3 high, 4 ultra (the last two only when asked for)
 
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:Q<3,powerPreference:'high-performance'});
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -28,7 +29,7 @@ renderer.xr.enabled=true;
 const scene=new THREE.Scene(),rig=new THREE.Group();scene.add(rig);
 const camera=new THREE.PerspectiveCamera(62,1,.08,3800);rig.add(camera);
 /* never start with more pixels than the chip can be expected to fill */
-const PXCAP=(GPU.soft?.35:Q===3?5:Q===2?(GPU.small?1.5:2.3):1.4)*1e6,basePx=()=>min(devicePixelRatio,Q===1?1.25:Q===2?1.5:2,sqrt(PXCAP/max(1,innerWidth*innerHeight)));
+const PXCAP=(GPU.soft?.35:Q>3?8.3:Q===3?5:Q===2?(GPU.small?1.5:2.3):1.4)*1e6,basePx=()=>min(devicePixelRatio,Q===1?1.25:Q===2?1.5:2,sqrt(PXCAP/max(1,innerWidth*innerHeight)));
 let pxr=basePx();renderer.setPixelRatio(pxr);
 
 /* uniforms that every city shader shares */
@@ -52,7 +53,7 @@ function patch(mat,{attrs='',vert='',body,key,slope,fn='',spec,soft}){
  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   const vary=(slope?'varying vec2 v_sl;':'')+attrs.replace(/attribute (\w+) (\w+);/g,(m,t,n)=>(n==='bd'||n==='ri'?'flat ':'')+`varying ${t} v_${n};`),copy=[...attrs.matchAll(/attribute \w+ (\w+);/g)].map(m=>`v_${m[1]}=${m[1]};`).join('');
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+attrs+vary+'varying vec3 vWP,vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+copy+'\n#ifdef USE_INSTANCING\nvWP=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;vWN=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);\n#else\nvWP=(modelMatrix*vec4(position,1.)).xyz;vWN=normalize(mat3(modelMatrix)*normal);\n#endif\n'+vert);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL+vary+'varying vec3 vWP,vWN;float gR,gM;vec3 gE,gB;'+fn)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL+PHG+vary+'varying vec3 vWP,vWN;float gR,gM;vec3 gE,gB;'+fn)
    .replace('#include <color_fragment>','#include <color_fragment>\ngR=roughness;gM=metalness;gE=vec3(0.);gB=vec3(0.);\n'+body)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gB,0.)).xyz);')
@@ -86,13 +87,13 @@ sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
 scene.fog=new THREE.FogExp2(0xffffff,.0011);
 const sun=new THREE.DirectionalLight(0xffffff,3);scene.add(sun,sun.target);
 const SR=Q===1?46:Q===2?70:95;Object.assign(sun.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far:620});
-sun.shadow.mapSize.setScalar(Q===1?1024:Q===2?2048:4096);sun.shadow.normalBias=.06;sun.shadow.bias=-.0004;sun.shadow.intensity=.96;sun.castShadow=true;
+sun.shadow.mapSize.setScalar(Q===1?1024:Q===2?2048:Q===3?4096:min(8192,renderer.capabilities.maxTextureSize));sun.shadow.normalBias=.06;sun.shadow.bias=-.0004;sun.shadow.intensity=.96;sun.castShadow=true;
 const pmrem=new THREE.PMREMGenerator(renderer),envScene=new THREE.Scene();let envRT=null,envKey='';
 const envSky=new THREE.Mesh(new THREE.SphereGeometry(50,32,20),sky.material);envScene.add(envSky);
 const C=h=>new THREE.Color(h),KEYS=[ // sun height, zenith, horizon, light colour, light power, exposure
  [-.35,C('#050a16'),C('#141d2c'),C('#8fa9d8'),.32,1.15],[-.10,C('#12203f'),C('#5a4a5c'),C('#8fa0c8'),.3,1.12],[.0,C('#2e4c74'),C('#cc977f'),C('#ff9a62'),1.1,1.22],
  [.14,C('#4776a8'),C('#e6c3a2'),C('#ffb67c'),3.5,1.02],[.34,C('#2f6cb8'),C('#c9d6dc'),C('#ffdfb8'),4.3,.84],[1.01,C('#2460ae'),C('#b4cfe2'),C('#fff3e2'),4.6,.74]];
-const W={hour:17.72,rain:0,rainT:0,flash:0};const sunV=new THREE.Vector3(),tmpC=C(0);
+const SUNW=C('#ffe2b8');const W={hour:17.72,rain:0,rainT:0,flash:0};const sunV=new THREE.Vector3(),tmpC=C(0);
 const skyUp=new THREE.Vector3(0,1,0);function updateSky(focus){
  const a=(W.hour-6)/12*PI,alt=sin(a)*.92-.02;sunV.set(cos(a)*.8,alt,.42+.1*sin(a)).normalize();
  let i=0;while(i<KEYS.length-2&&alt>KEYS[i+1][0])i++;const A=KEYS[i],B=KEYS[i+1],t=clamp((alt-A[0])/(B[0]-A[0]),0,1),u=sky.material.uniforms,rn=W.rain;
@@ -103,8 +104,8 @@ const skyUp=new THREE.Vector3(0,1,0);function updateSky(focus){
  const moon=alt<-.02;if(moon)sunV.set(-.45,.75,.4).normalize();u.sunD.value.copy(sunV);
  /* the plan is turned under the sky as you move along a bend */
  sky.rotation.y=-WP.yaw;scene.environmentRotation.y=-WP.yaw;sunV.applyAxisAngle(skyUp,-WP.yaw);
- sun.color.lerpColors(A[3],B[3],t);sun.intensity=lerp(A[4],B[4],t)*(1-rn*.82);if(sunV.y<.07)sunV.y=.07;
- renderer.toneMappingExposure=lerp(A[5],B[5],t)*(1+rn*.12-.2*(W.storm||0)+(W.flash||0));
+ sun.color.lerpColors(A[3],B[3],t);if(ULTRA)sun.color.lerp(SUNW,.35*day);sun.intensity=lerp(A[4],B[4],t)*(ULTRA?1.12:1)*(1-rn*.82);if(sunV.y<.07)sunV.y=.07;
+ renderer.toneMappingExposure=lerp(A[5],B[5],t)*(ULTRA?1.12:1)*(1+rn*.12-.2*(W.storm||0)+(W.flash||0));
  scene.fog.color.copy(u.hor.value).multiplyScalar(.94);scene.fog.density=.00085+rn*.0028+(1-day)*.0006;
  // follow the player with the shadow box, snapped to shadow texels
  const s=2*SR/sun.shadow.mapSize.x*4,fx=round(focus.x/s)*s,fz=round(focus.z/s)*s;sun.target.position.set(fx,focus.y,fz);sun.position.copy(sunV).multiplyScalar(320).add(sun.target.position);

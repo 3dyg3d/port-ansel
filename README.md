@@ -40,6 +40,8 @@ Police chase what they can see. When they lose you they search the last place yo
 
 The game watches how fast your computer draws and turns down the expensive extras until it runs smoothly. If the menu says the browser is drawing without your graphics card, turn on graphics acceleration in the browser's settings. **Detail** in the menu sets the level by hand.
 
+**Detail: ultra** is for computers with a strong graphics card. It downloads about 15 MB of photographed materials from `ultra/` and adds bounced light, sharper shadows and finer cars. It is never chosen automatically, and phones and headsets don't offer it.
+
 ## Build
 
 `src/` holds the parts and `build.sh` joins them and embeds the people from `assets/`. It needs bash, Node and Python 3.
@@ -58,5 +60,7 @@ The city is simulated on a flat square plan. `src/b1_warp.js` bends what is draw
 ## Credits
 
 People are built from [MakeHuman](http://www.makehumancommunity.org/) (CC0). Movement comes from the [CMU motion capture database](http://mocap.cs.cmu.edu/). Rendering by [three.js](https://threejs.org/), physics by [Rapier](https://rapier.rs/).
+
+The Ultra materials are photographs from [Poly Haven](https://polyhaven.com/) (CC0), and the Ultra skins are MakeHuman's (CC0). `people/ultra.py` packs both.
 
 Sound effects are edited from [Oculus Audio Pack 01](https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/) by Oculus VR, LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other recordings come from [OpenGameArt](https://opengameart.org/) (CC0). Radio music is by HoliznaCC0 (CC0).

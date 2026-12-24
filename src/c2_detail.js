@@ -33,7 +33,7 @@ function carve(b,vols){let AH=0;const lists={},m=new THREE.Matrix4(),q=new THREE
   // further off, the same pieces without their smallest parts
   if(far&&!CLUT.has(k)&&k!=='dent'&&k!=='lampw'){const f=new THREE.InstancedMesh(levelled(KITF[k],l),propMat,l.length);f.instanceMatrix=im.instanceMatrix;f.instanceColor=im.instanceColor;f.computeBoundingSphere();f.receiveShadow=true;far.add(f)}}
  g.visible=false;scene.add(g);detailSets.push({g,b,near,far})}
-let detT=0;function stepDetail(dt,x,z){stepTufts(x,z);detT-=dt;if(detT>0)return;detT=.25;for(const d of detailSets){const dx=max(d.b.x0-x,0,x-d.b.x1),dz=max(d.b.z0-z,0,z-d.b.z1);const q=hypot(dx,dz);const R=DETR*(lodK??1)*.8,c=d.far?min(R,Q>2?60:34*(lodK??1)):R;d.g.visible=q<c;if(d.far)d.far.visible=q>=c&&q<R;d.near.visible=q<(Q===1?14:26)*(lodK??1)}}
+let detT=0;function stepDetail(dt,x,z){stepTufts(x,z);detT-=dt;if(detT>0)return;detT=.25;for(const d of detailSets){const dx=max(d.b.x0-x,0,x-d.b.x1),dz=max(d.b.z0-z,0,z-d.b.z1);const q=hypot(dx,dz);const R=DETR*(lodK??1)*.8,c=d.far?min(R,Q>2?45:34*(lodK??1)):R;d.g.visible=q<c;if(d.far)d.far.visible=q>=c&&q<R;d.near.visible=q<(Q===1?14:26)*(lodK??1)}}
 
 /* ---------- blades of grass, grown only around you and only on lawns ---------- */
 const TUFT={n:Q===1||isTouch||QUEST0()?0:Q===2?2400:5200,R:Q>2?17:12,step:Q>2?.42:.45,at:null,m:null};
