@@ -15,9 +15,11 @@ const wrapA=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 const mkRng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=mkRng(7341),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[floor(R()*a.length)],rnd=Math.random;
 const isTouch=matchMedia('(pointer:coarse)').matches;
-const store={get(k){try{return JSON.parse(localStorage.getItem('portansel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('portansel.'+k,JSON.stringify(v))}catch{}}};
+const store={has(k){return this.get(k)!=null},get(k){try{return JSON.parse(localStorage.getItem('portansel.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('portansel.'+k,JSON.stringify(v))}catch{}}};
 const QN=['auto','low','medium','high'];let qSet=store.get('q')??0;
-const Q=qSet||(isTouch?1:2+(navigator.hardwareConcurrency>=8?1:0)); // 1 low, 2 medium, 3 high
+/* which graphics chip draws this, so that a modest one starts with a lighter picture */
+const GPU=(()=>{let n='';try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext()}catch{}return{n,soft:/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n),small:/intel(?!.*arc)|radeon(\(tm\))? (vega \d+ )?graphics|mali|adreno|powervr/i.test(n)}})();
+const Q=qSet||(isTouch||GPU.soft?1:2); // 1 low, 2 medium, 3 high (only when asked for)
 
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:Q<3,powerPreference:'high-performance'});
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -25,7 +27,9 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.xr.enabled=true;
 const scene=new THREE.Scene(),rig=new THREE.Group();scene.add(rig);
 const camera=new THREE.PerspectiveCamera(62,1,.08,3800);rig.add(camera);
-let pxr=min(devicePixelRatio,Q===1?1.25:Q===2?1.5:2);renderer.setPixelRatio(pxr);
+/* never start with more pixels than the chip can be expected to fill */
+const PXCAP=(GPU.soft?.35:Q===3?5:Q===2?(GPU.small?1.5:2.3):1.4)*1e6,basePx=()=>min(devicePixelRatio,Q===1?1.25:Q===2?1.5:2,sqrt(PXCAP/max(1,innerWidth*innerHeight)));
+let pxr=basePx();renderer.setPixelRatio(pxr);
 
 /* uniforms that every city shader shares */
 const U={uTime:{value:0},uNight:{value:0},uWet:{value:0},uSun:{value:1},uNoise:{value:null}};
